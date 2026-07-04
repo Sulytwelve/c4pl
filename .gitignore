@@ -42,3 +42,8 @@ keystore.properties
 *.dmg
 *.AppImage
 *.deb
+
+# Internal & Agent prompt files
+*PROMPT.md
+*.prompt
+
