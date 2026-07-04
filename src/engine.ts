@@ -31,10 +31,9 @@ export class TS4PLEngine implements CalculatorEngine {
     const minValues = [0.0, 0.1, 0.1, maxOD * 0.9];
     const maxValues = [minOD * 2 + 0.1, 15.0, maxConc * 10, maxOD * 5.0];
 
-    // Weighting: 1/y^2 weighting as in scipy curve_fit with sigma=1/y^2
-    // In ml-levenberg-marquardt, weightSquare[i] = 1 / (weights[i] ** 2)
-    // Passing weights[i] = 1 / (y[i] ** 2) makes error weight y^4, matching scipy sigma=1/y^2
-    const weights = y.map((val) => 1.0 / Math.max(0.0001, val * val));
+    // Weighting: In ml-levenberg-marquardt, weightSquare[i] = 1 / (weights[i] ** 2).
+    // To achieve relative error weighting (1 / y^2), we must pass weights[i] = Math.abs(y[i]), representing sigma.
+    const weights = y.map((val) => Math.max(0.0001, Math.abs(val)));
 
     const result = levenbergMarquardt({ x, y }, fourPL, {
       initialValues,
