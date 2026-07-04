@@ -31,10 +31,23 @@ export class TS4PLEngine implements CalculatorEngine {
     const minValues = [0.0, 0.1, 0.1, maxOD * 0.9];
     const maxValues = [minOD * 2 + 0.1, 15.0, maxConc * 10, maxOD * 5.0];
 
-    const result = levenbergMarquardt({ x, y }, fourPL, {
+    // Stage 1: Unweighted OLS to globally locate parameter basin without local minima traps
+    const olsResult = levenbergMarquardt({ x, y }, fourPL, {
       initialValues,
       minValues,
       maxValues,
+      maxIterations: 1000,
+      errorTolerance: 1e-9,
+      damping: 1e-2,
+    });
+
+    // Stage 2: Clinical 1/y^2 relative error weighting (passing y as sigma) using Stage 1 warm start
+    const weights = y.map((val) => Math.max(0.0001, Math.abs(val)));
+    const result = levenbergMarquardt({ x, y }, fourPL, {
+      initialValues: olsResult.parameterValues,
+      minValues,
+      maxValues,
+      weights,
       maxIterations: 1000,
       errorTolerance: 1e-9,
       damping: 1e-2,
