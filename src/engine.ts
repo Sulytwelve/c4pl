@@ -31,15 +31,10 @@ export class TS4PLEngine implements CalculatorEngine {
     const minValues = [0.0, 0.1, 0.1, maxOD * 0.9];
     const maxValues = [minOD * 2 + 0.1, 15.0, maxConc * 10, maxOD * 5.0];
 
-    // Weighting: In ml-levenberg-marquardt, weightSquare[i] = 1 / (weights[i] ** 2).
-    // To achieve relative error weighting (1 / y^2), we must pass weights[i] = Math.abs(y[i]), representing sigma.
-    const weights = y.map((val) => Math.max(0.0001, Math.abs(val)));
-
     const result = levenbergMarquardt({ x, y }, fourPL, {
       initialValues,
       minValues,
       maxValues,
-      weights,
       maxIterations: 1000,
       errorTolerance: 1e-9,
       damping: 1e-2,
