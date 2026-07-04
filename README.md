@@ -75,10 +75,10 @@ npm install
 # 启动本地开发热重载
 npm run tauri dev
 
-# 打包发布版桌面安装包
-npm run tauri build
+# 打包发布版桌面安装包 (Windows 环境下推荐指定 nsis，避免中文字符触发 WiX 工具链编码异常)
+npm run tauri build -- --bundles nsis
 ```
-*(构建产物输出于：`src-tauri/target/release/bundle/`)*
+*(构建产物输出于：`src-tauri/target/release/bundle/`；Windows 独立便携版 EXE 体积约 8.7MB，NSIS 安装包约 1.9MB，完美兼容 Windows 10 / 11)*
 
 ### 3. Android 手机端打包 (.apk)
 ```bash
